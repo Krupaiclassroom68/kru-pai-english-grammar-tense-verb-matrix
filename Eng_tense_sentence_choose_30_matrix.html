@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tense Detective — 30 Questions · Kru Pai Classroom</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700;900&family=Orbitron:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg1:#0a0f1f; --bg2:#111a33; --ink:#eaf2ff; --muted:#bed4ff;
+    --wire:rgba(75,209,255,.35); --accent:#4bd1ff; --accent2:#7aff9b; --danger:#ff6b6b; --gold:#ffd56b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;color:var(--ink);
+    font-family:"Kanit",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:
+      radial-gradient(1200px 640px at 50% -10%, #1a2a5a 0%, #0a0f1f 55%, #060a14 100%);
+    overflow-x:hidden;
+  }
+  .bgfx{
+    position:fixed;inset:-10% -10% auto -10%;height:60vh;pointer-events:none;
+    filter:blur(40px) saturate(1.4);opacity:.55;z-index:-1;
+    background: conic-gradient(from 0deg, #00ffd5, #7c3aed, #ff00a8, #00ffd5);
+    animation: spin 16s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .wrap{max-width:1100px;margin:auto;padding:20px 14px 96px}
+  header{text-align:center;margin-bottom:16px}
+  .brand{
+    font-family:"Orbitron";font-weight:800;letter-spacing:.06em;
+    font-size:clamp(22px,4.6vw,42px);
+    background:linear-gradient(90deg,#4bd1ff,#cc77ff,#ffd56b);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 28px rgba(75,209,255,.25)
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:clamp(14px,3.6vw,18px);
+  }
+
+  .screen{display:none}
+  .screen.active{display:block}
+
+  /* START SCREEN */
+  .card{
+    border:1px solid var(--wire);
+    background:linear-gradient(180deg,rgba(20,32,64,.9),rgba(6,10,20,.95));
+    border-radius:18px;
+    box-shadow:0 16px 48px rgba(0,0,0,.5);
+    padding:18px 16px;
+    margin-top:8px;
+  }
+  .label{font-size:15px;color:var(--muted);margin-bottom:6px}
+  .input{
+    width:100%;max-width:360px;
+    padding:10px 14px;border-radius:12px;
+    border:1px solid rgba(148,163,184,.7);
+    background:#020617;color:var(--ink);
+    font-size:16px;
+  }
+  .input::placeholder{color:#64748b}
+  .btn{
+    border:none;cursor:pointer;
+    padding:10px 16px;border-radius:12px;
+    font-weight:900;font-size:16px;
+    background:linear-gradient(90deg,#38bdf8,#a855f7);
+    color:#0b1120;
+    box-shadow:0 10px 26px rgba(56,189,248,.45);
+  }
+  .btn:active{transform:translateY(1px);box-shadow:none}
+
+  .rule-list{
+    text-align:left;
+    font-size:14px;color:var(--muted);
+    margin:8px 0 4px;padding-left:18px;
+  }
+  .rule-list li{margin-bottom:4px}
+
+  /* HUD + GAME */
+  .hud{
+    display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
+    border:1px solid var(--wire);
+    background:linear-gradient(180deg,rgba(20,32,64,.9),rgba(6,10,20,.95));
+    border-radius:16px;
+    box-shadow:0 16px 48px rgba(0,0,0,.5);
+    padding:12px 14px;
+    margin-bottom:14px
+  }
+  .badge{
+    padding:8px 12px;border:1px solid var(--wire);border-radius:10px;
+    background:rgba(75,209,255,.1);color:#bfeaff;
+    font-weight:800;font-size:clamp(12px,3.2vw,16px)
+  }
+  .score{
+    font-weight:900;font-size:clamp(18px,5vw,24px);color:var(--gold)
+  }
+  .small-note{
+    grid-column:1/-1;
+    margin-top:4px;
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  .case{
+    border:1px solid var(--wire);border-radius:16px;
+    background:linear-gradient(180deg,rgba(18,28,58,.95),rgba(8,12,24,.98));
+    padding:18px;box-shadow:0 16px 48px rgba(0,0,0,.5)
+  }
+  .case-top{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    margin-bottom:6px;
+  }
+  .case-id{
+    font-family:"Orbitron";font-size:clamp(12px,3.2vw,14px);letter-spacing:.06em;
+    padding:6px 10px;border-radius:999px;border:1px solid var(--wire);
+    color:#bfeaff;background:rgba(75,209,255,.08)
+  }
+  .case-player{
+    font-size:14px;color:var(--muted);
+  }
+
+  .stem{
+    margin-top:10px;padding:14px 16px;border-radius:14px;
+    background:rgba(15,23,42,.9);border:1px dashed var(--wire);
+    font-size:clamp(20px,5vw,28px);line-height:1.5
+  }
+
+  .progress{
+    margin-top:6px;
+    font-size:14px;
+    color:var(--muted);
+  }
+
+  .choices{
+    display:grid;gap:12px;margin-top:16px
+  }
+  .choice{
+    position:relative;
+    border:2px solid rgba(255,255,255,.12);
+    background:linear-gradient(145deg, rgba(103,232,249,.16), rgba(167,139,250,.16));
+    color:#e6ffe9;
+    padding:14px 18px;border-radius:14px;
+    cursor:pointer;font-weight:900;
+    font-size:clamp(18px,5vw,26px);
+    box-shadow:0 8px 20px rgba(0,0,0,.3);
+    transition:transform .06s, filter .2s, box-shadow .2s, opacity .16s
+  }
+  .choice:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(0,0,0,.35)}
+  .choice b.badge{
+    position:absolute;left:10px;top:9px;border-color:transparent;
+    background:linear-gradient(90deg,#22d3ee,#f0abfc);color:#0b1120;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)
+  }
+  .choice.correct{
+    outline:3px solid var(--accent2);
+    box-shadow:0 0 26px rgba(122,255,155,.4)
+  }
+  .choice.wrong{
+    outline:3px solid var(--danger);
+    box-shadow:0 0 22px rgba(255,107,107,.4)
+  }
+
+  .toolbox{
+    display:flex;gap:10px;flex-wrap:wrap;margin-top:14px
+  }
+  .tool{
+    border:1px solid var(--wire);
+    background:#020617;color:#d8eaff;
+    padding:9px 14px;border-radius:12px;
+    cursor:pointer;font-weight:800;
+    font-size:clamp(14px,4vw,17px)
+  }
+  .tool.used{opacity:.55;cursor:default}
+
+  .status{
+    margin-top:10px;font-weight:800;
+    font-size:clamp(16px,4.2vw,19px)
+  }
+  .ok{color:#b8ffcf}
+  .bad{color:#ffb3b3}
+
+  .footer{
+    display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px
+  }
+  .next{
+    border:1px solid var(--wire);
+    background:linear-gradient(90deg,rgba(75,209,255,.2),rgba(204,119,255,.2));
+    color:#eaf6ff;padding:10px 16px;border-radius:12px;
+    cursor:pointer;font-weight:900;
+    font-size:clamp(16px,4.2vw,20px)
+  }
+  .next:disabled{
+    opacity:.4;cursor:default;box-shadow:none
+  }
+  .point-badge{
+    padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);
+    font-size:13px;color:var(--muted);background:rgba(15,23,42,.9)
+  }
+
+  /* SUMMARY */
+  .endcard{
+    margin-top:12px;padding:20px;border-radius:18px;border:1px solid var(--wire);
+    background:linear-gradient(180deg,rgba(20,32,64,.94),rgba(6,10,24,.98));text-align:center;
+    box-shadow:0 16px 48px rgba(0,0,0,.55)
+  }
+  .endcard h2{margin:4px 0 6px;font-size:clamp(22px,5vw,28px)}
+  .rank{font-size:clamp(16px,4vw,20px);font-weight:900;margin-top:6px}
+  .big-score{
+    font-size:clamp(32px,6vw,42px);
+    margin:4px 0;
+    color:var(--gold);
+    font-weight:900;
+  }
+
+  canvas.fire{position:fixed;inset:0;pointer-events:none}
+
+  @media (max-width:600px){
+    .wrap{padding:16px 10px 84px}
+  }
+</style>
+</head>
+<body>
+<div class="bgfx"></div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">Tense Detective · 30 Questions</div>
+    <div class="subtitle">โหมดฝึกไม่จับเวลา + ตัวช่วย 50:50 · ตอบเองถูก 2 คะแนน · ใช้ตัวช่วยแล้วถูก 1 คะแนน</div>
+  </header>
+
+  <!-- START SCREEN -->
+  <section id="screen-start" class="screen active">
+    <div class="card">
+      <div class="label">พิมพ์ชื่อผู้เล่น (Detective Name)</div>
+      <input id="playerName" class="input" type="text" placeholder="เช่น Nicha, Bank, Fah" />
+      <div style="margin-top:14px;margin-bottom:6px;font-weight:700;">วิธีเล่นเกม</div>
+      <ul class="rule-list">
+        <li>อ่านประโยค แล้วเลือกประโยค/คำตอบภาษาอังกฤษให้ตรง “กาล (Tense)” ที่ถูกต้อง</li>
+        <li>ถ้าตอบเองโดย <b>ไม่ใช้ตัวช่วย</b> แล้วถูก → ได้ <b>2 คะแนน</b></li>
+        <li>ถ้าใช้ตัวช่วย 50:50 ตัดเหลือ 2 ตัวเลือก แล้วตอบถูก → ได้ <b>1 คะแนน</b></li>
+        <li>ตอบผิด → ได้ <b>0 คะแนน</b> พร้อมเฉลย + เหตุผลให้ทันที</li>
+        <li>ทั้งหมดมี <b>30 ข้อ</b> ไม่มีจับเวลา ฝึกได้แบบสบาย ๆ</li>
+      </ul>
+      <button class="btn" style="margin-top:8px;" id="btnStart">เริ่มภารกิจ Tense Detective ▶</button>
+    </div>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section id="screen-game" class="screen">
+    <div class="hud">
+      <div>
+        <div class="badge">โหมดฝึกไม่จับเวลา · ใช้ตัวช่วยได้ข้อละ 1 ครั้ง</div>
+        <div class="small-note">
+          Detective: <b id="hudPlayer">-</b> · ข้อที่ <span id="progressText">1/30</span>
+        </div>
+      </div>
+      <div class="score">คะแนนรวม: <span id="total">0</span></div>
+    </div>
+
+    <div class="case" id="caseBox">
+      <div class="case-top">
+        <span class="case-id" id="caseId">CASE-001</span>
+        <span class="case-player" id="caseInfo">เลือก Tense ให้ถูกต้อง</span>
+      </div>
+
+      <div class="stem" id="stem">—</div>
+      <div class="progress" id="progHint">อ่านคำบอกเวลาให้ดี เช่น now, yesterday, since, next week</div>
+
+      <div class="choices" id="choices"></div>
+
+      <div class="toolbox">
+        <button class="tool" id="fiftyBtn">🪄 ตัวช่วย 50:50 · ตัดเหลือ 2 ตัวเลือก</button>
+      </div>
+
+      <div class="status" id="status"></div>
+
+      <div class="footer">
+        <button class="next" id="nextBtn" disabled>ข้อต่อไป →</button>
+        <div class="point-badge">
+          ข้อนี้หากตอบเองถูก: 2 คะแนน · หากใช้ตัวช่วยแล้วถูก: 1 คะแนน
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- END SCREEN -->
+  <section id="screen-end" class="screen">
+    <div class="endcard">
+      <div class="badge">Kru Pai Classroom · Tense Detective</div>
+      <h2 id="endTitle">Mission Complete!</h2>
+      <div class="big-score">คะแนนรวม: <span id="finalScore">0</span> / <span id="maxScore">60</span></div>
+      <div class="rank" id="rankText">—</div>
+      <p id="endMsg"></p>
+      <div style="margin-top:14px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button class="next" id="btnReplay">เล่นใหม่อีกครั้ง</button>
+        <button class="next" id="btnBackStart">กลับหน้าลงชื่อ</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<canvas id="fire1" class="fire"></canvas>
+<canvas id="fire2" class="fire"></canvas>
+
+<script>
+/* ===== Utils ===== */
+function $(id){return document.getElementById(id);}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+/* ===== Data: 30 ข้อ ครอบคลุม Present / Past / Future / Perfect / Continuous ===== */
+const ITEMS = [
+  // 1–10 (ชุดแรก)
+  {id:'001', stem:'She ____ English for three years.', opts:['studies','studied','has studied','is studying'], key:2, hint:'for + ระยะเวลา → Present Perfect', why:'การกระทำเริ่มในอดีตและยังต่อเนื่อง → has studied'},
+  {id:'002', stem:'They ____ the bus on Mondays.', opts:['take','takes','took','are taking'], key:0, hint:'on Mondays → habit → Present Simple', why:'ประธานพหูพจน์ → V1 → take'},
+  {id:'003', stem:'I ____ lunch right now.', opts:['have','am having','had','will have'], key:1, hint:'right now → Present Continuous', why:'กำลังกระทำอยู่ตอนนี้ → am having'},
+  {id:'004', stem:'He ____ his phone yesterday.', opts:['breaks','break','broke','has broken'], key:2, hint:'yesterday → Past Simple', why:'V2 ของ break คือ broke'},
+  {id:'005', stem:'We ____ Chiang Mai next month.', opts:['visit','visited','will visit','are visited'], key:2, hint:'next month → Future Simple', why:'กล่าวถึงอนาคตทั่วไป → will visit'},
+  {id:'006', stem:'She has ____ finished.', opts:['already','yet','ever','never'], key:0, hint:'has already finished → Present Perfect', why:'already ใช้กับ Present Perfect บอกว่าทำเสร็จแล้ว'},
+  {id:'007', stem:'We ____ at the moment.', opts:['work','worked','are working','have worked'], key:2, hint:'at the moment → Present Continuous', why:'กำลังกระทำตอนนี้ → are working'},
+  {id:'008', stem:'They ____ to a new house two years ago.', opts:['move','moved','have moved','are moving'], key:1, hint:'two years ago → Past Simple', why:'เหตุการณ์จบไปแล้วในอดีต → moved'},
+  {id:'009', stem:'He ____ to start a new job next week.', opts:['is going','will','was','has'], key:0, hint:'to start + next week → be going to', why:'แผนในอนาคตที่วางไว้แล้ว → is going to start'},
+  {id:'010', stem:'I ____ before bed every night.', opts:['read','reads','am reading','readed'], key:0, hint:'every night → habit', why:'I + V1 → read (รูปเขียนเหมือนเดิม)'},
+  // 11–20
+  {id:'011', stem:'She ____ TV every evening.', opts:['watch','watches','watched','is watching'], key:1, hint:'every evening → Present Simple', why:'ประธานเอกพจน์ She → เติม s → watches'},
+  {id:'012', stem:'We ____ dinner at 6 p.m. yesterday.', opts:['have','had','are having','will have'], key:1, hint:'yesterday → Past Simple', why:'อดีตจบแล้ว → had'},
+  {id:'013', stem:'They ____ football now.', opts:['play','played','are playing','will play'], key:2, hint:'now → Present Continuous', why:'กำลังกระทำ → are playing'},
+  {id:'014', stem:'I ____ my homework before I went out.', opts:['finish','finished','have finished','had finished'], key:3, hint:'before + เหตุการณ์อดีตอีกเหตุการณ์ → Past Perfect', why:'การบ้านเสร็จก่อน “went out” → had finished'},
+  {id:'015', stem:'He has ____ his keys.', opts:['lose','lost','losing','loses'], key:1, hint:'has + V3 → Present Perfect', why:'V3 ของ lose คือ lost → has lost'},
+  {id:'016', stem:'We ____ in Bangkok since 2015.', opts:['live','lived','have lived','are living'], key:2, hint:'since + ปี → Present Perfect', why:'อยู่ตั้งแต่ 2015 จนถึงปัจจุบัน → have lived'},
+  {id:'017', stem:'She ____ to school yesterday because she was sick.', opts:['doesn’t go','didn’t go','hasn’t gone','won’t go'], key:1, hint:'yesterday → Past Simple ปฏิเสธ', why:'รูปปฏิเสธของ Past Simple → didn\'t go'},
+  {id:'018', stem:'I think it ____ tomorrow.', opts:['rains','rained','is raining','will rain'], key:3, hint:'tomorrow → Future Simple', why:'คาดเดาเกี่ยวกับอนาคต → will rain'},
+  {id:'019', stem:'Look! The cat ____ on the roof.', opts:['sleeps','slept','is sleeping','will sleep'], key:2, hint:'Look! → Present Continuous', why:'กำลังเกิดตอนนี้ → is sleeping'},
+  {id:'020', stem:'By 8 p.m., he ____ his work.', opts:['finishes','finished','will finish','will have finished'], key:3, hint:'By + เวลาในอนาคต → Future Perfect', why:'จะทำงานเสร็จก่อนถึงเวลา 8 p.m. → will have finished'},
+  // 21–30
+  {id:'021', stem:'Right now, they ____ a movie.', opts:['watch','watched','will watch','are watching'], key:3, hint:'Right now → Present Continuous', why:'กำลังดูอยู่ตอนนี้ → are watching'},
+  {id:'022', stem:'I ____ my grandparents next Sunday.', opts:['visit','visited','am visiting','have visited'], key:2, hint:'next Sunday + แผนแน่นอน → Present Continuous', why:'แผนอนาคตที่วางไว้แล้ว → am visiting'},
+  {id:'023', stem:'She ____ to school every day.', opts:['is walking','walk','walks','walked'], key:2, hint:'every day → Present Simple', why:'ประธาน She → walks'},
+  {id:'024', stem:'We ____ badminton last weekend.', opts:['play','played','are playing','have played'], key:1, hint:'last weekend → Past Simple', why:'เหตุการณ์เดียวในอดีต → played'},
+  {id:'025', stem:'He ____ breakfast before school every day.', opts:['have','had','is having','has'], key:3, hint:'every day + He → Present Simple', why:'He + has breakfast'},
+  {id:'026', stem:'The train ____ at 9 o’clock tonight.', opts:['leaves','left','is leaving','will leaving'], key:0, hint:'ตารางเวลา → Present Simple', why:'ตารางเวลาทางการมักใช้ Present Simple → leaves'},
+  {id:'027', stem:'I ____ this movie three times.', opts:['see','saw','have seen','had seen'], key:2, hint:'ครั้งรวม ๆ ถึงปัจจุบัน → Present Perfect', why:'have seen (เคยดูมา 3 ครั้งแล้ว)'},
+  {id:'028', stem:'They have already ____ their homework.', opts:['do','did','done','doing'], key:2, hint:'have + V3 → Present Perfect', why:'V3 ของ do คือ done → have done'},
+  {id:'029', stem:'While she ____ dinner, the phone rang.', opts:['cooks','cooked','was cooking','is cooking'], key:2, hint:'While + Past Continuous + Past Simple', why:'เหตุการณ์กำลังเกิดในอดีตขณะอีกเหตุการณ์แทรก → was cooking'},
+  {id:'030', stem:'By last year, we ____ here for ten years.', opts:['live','lived','have lived','had lived'], key:3, hint:'By last year → Past Perfect', why:'อยู่มาแล้ว 10 ปี “ก่อนถึงปีที่แล้ว” → had lived'}
+];
+
+/* ===== State ===== */
+let idx = 0;
+let total = 0;
+let answered = false;
+let usedHelpThisQ = false;
+let playerName = 'Detective';
+
+/* ===== Elements ===== */
+const elTotal = $('total');
+const elCaseId = $('caseId');
+const elStem = $('stem');
+const elChoices = $('choices');
+const elStatus = $('status');
+const elNext = $('nextBtn');
+const elFifty = $('fiftyBtn');
+const elProgressText = $('progressText');
+const elProgHint = $('progHint');
+const elHudPlayer = $('hudPlayer');
+const elCaseInfo = $('caseInfo');
+const elFinalScore = $('finalScore');
+const elMaxScore = $('maxScore');
+const elRankText = $('rankText');
+const elEndMsg = $('endMsg');
+
+/* ===== Audio ===== */
+let audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+}
+function beep(f=880,d=.08,type='triangle',vol=.12){
+  try{
+    ensureAudio();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.value = f;
+    g.gain.value = vol;
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start();
+    setTimeout(()=>o.stop(), d*1000);
+  }catch(e){}
+}
+function okSFX(){
+  beep(900,.07,'triangle',.14);
+  setTimeout(()=>beep(1120,.07,'triangle',.13),110);
+}
+function badSFX(){
+  ensureAudio();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type='sawtooth';
+  o.frequency.setValueAtTime(300,audioCtx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(110,audioCtx.currentTime+.35);
+  g.gain.value=.14; o.connect(g); g.connect(audioCtx.destination);
+  o.start(); setTimeout(()=>o.stop(),380);
+}
+function clickSFX(){ beep(750,.05,'square',.09); }
+
+/* ===== Render Question ===== */
+function renderQuestion(){
+  answered = false;
+  usedHelpThisQ = false;
+  elStatus.textContent = '';
+  elStatus.className = 'status';
+
+  const it = ITEMS[idx];
+  elCaseId.textContent = `CASE-${it.id}`;
+  elStem.textContent = it.stem;
+  elProgressText.textContent = `ข้อที่ ${idx+1} / ${ITEMS.length}`;
+  elCaseInfo.textContent = 'ดูคำบอกเวลา เช่น now, yesterday, since, next week แล้วเลือก Tense ให้ถูกต้อง';
+  elProgHint.textContent = it.hint || 'อ่านคำบอกเวลาประกอบการเลือก Tense ให้ดี';
+
+  elChoices.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  for(let i=0;i<4;i++){
+    const btn = document.createElement('button');
+    btn.className = 'choice';
+    btn.innerHTML = `<b class="badge">${labels[i]}</b> ${it.opts[i]}`;
+    btn.addEventListener('click', ()=>handleAnswer(i, btn));
+    elChoices.appendChild(btn);
+  }
+
+  elFifty.disabled = false;
+  elFifty.classList.remove('used');
+  elNext.disabled = true;
+}
+
+/* ===== 50:50 Help ===== */
+function useFifty(){
+  if(answered || elFifty.disabled) return;
+  const it = ITEMS[idx];
+  const wrongIdx = [0,1,2,3].filter(i=>i !== it.key);
+
+  shuffle(wrongIdx).slice(0,2).forEach(i=>{
+    const node = elChoices.children[i];
+    if(node){
+      node.disabled = true;
+      node.style.opacity = 0.35;
+      node.style.filter = 'grayscale(70%)';
+    }
+  });
+
+  elFifty.disabled = true;
+  elFifty.classList.add('used');
+  usedHelpThisQ = true;
+  clickSFX();
+}
+
+/* ===== Answer Logic ===== */
+function handleAnswer(i, btn){
+  if(answered) return;
+  answered = true;
+
+  const it = ITEMS[idx];
+
+  // ปิดปุ่มช่วยเมื่อเลือกตอบแล้ว
+  elFifty.disabled = true;
+  elFifty.classList.add('used');
+
+  // disable ทุกช้อยส์
+  const nodes = [...document.querySelectorAll('.choice')];
+  nodes.forEach(n => n.disabled = true);
+
+  if(i === it.key){
+    const gained = usedHelpThisQ ? 1 : 2;
+    total += gained;
+    elTotal.textContent = total;
+
+    btn.classList.add('correct');
+    elStatus.innerHTML =
+      `✅ ถูกต้อง! <span class="ok">+${gained} คะแนน</span>` +
+      (usedHelpThisQ
+        ? '<br><small>ใช้ตัวช่วย 50:50 แล้วตอบถูก — เก่งมาก!</small>'
+        : '<br><small>ตอบเองได้โดยไม่ใช้ตัวช่วย เยี่ยมเลย!</small>');
+    elStatus.classList.add('ok');
+    okSFX();
+  }else{
+    btn.classList.add('wrong');
+    const correctBtn = elChoices.children[it.key];
+    if(correctBtn) correctBtn.classList.add('correct');
+
+    elStatus.innerHTML =
+      `❌ ผิดจ้า • เฉลยที่ถูกคือ <b>${it.opts[it.key]}</b>` +
+      (it.why ? `<br><small>เหตุผล: ${it.why}</small>` : '');
+    elStatus.classList.add('bad');
+    badSFX();
+  }
+
+  elNext.disabled = false;
+}
+
+/* ===== Next & Finish ===== */
+function goNext(){
+  if(idx < ITEMS.length - 1){
+    idx++;
+    clickSFX();
+    renderQuestion();
+  }else{
+    finishQuiz();
+  }
+}
+
+function finishQuiz(){
+  const maxScore = ITEMS.length * 2;
+  elFinalScore.textContent = total;
+  elMaxScore.textContent = maxScore;
+
+  const ratio = total / maxScore;
+  let rank, note;
+  if(ratio >= 0.85){
+    rank = '🛡️ Tense Master';
+    note = 'สุดยอดมาก! ใช้ Tense ได้อย่างมั่นใจ พร้อมลุยข้อสอบยาก ๆ แล้ว';
+  }else if(ratio >= 0.6){
+    rank = '🎖️ Tense Hero';
+    note = 'ทำได้ดีมาก เหลือทบทวนจุดเล็ก ๆ น้อย ๆ เดี๋ยวก็เป็น Master แน่นอน';
+  }else{
+    rank = '🔰 Tense Explorer';
+    note = 'ยังไม่เป็นไร ลองเล่นซ้ำอีกครั้ง คะแนนจะค่อย ๆ สูงขึ้นเรื่อย ๆ นะ';
+  }
+
+  elRankText.textContent = `${rank}`;
+  elEndMsg.innerHTML = `Detective: <b>${playerName}</b><br>ทำได้ ${total} จาก ${maxScore} คะแนน`;
+
+  showScreen('screen-end');
+  fireworks($('fire1'));
+  setTimeout(()=>fireworks($('fire2')),260);
+}
+
+/* ===== Fireworks ===== */
+function fireworks(canvas){
+  const ctx = canvas.getContext('2d');
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+  const parts = [];
+  for(let k=0;k<6;k++){
+    const cx = Math.random()*canvas.width;
+    const cy = Math.random()*canvas.height*.5 + canvas.height*.1;
+    const col = `hsl(${Math.random()*360},90%,60%)`;
+    for(let i=0;i<45;i++){
+      const a = Math.random()*Math.PI*2;
+      const sp = Math.random()*3+1;
+      parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:Math.random()*60+40,color:col});
+    }
+  }
+  let t = 0;
+  (function loop(){
+    t++;
+    ctx.fillStyle = "rgba(0,0,0,.18)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    parts.forEach(p=>{
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += .02;
+      p.life--;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x,p.y,2,2);
+    });
+    if(t < 140) requestAnimationFrame(loop);
+  })();
+}
+
+/* ===== Utilities ===== */
+function shuffle(a){
+  a = a.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+/* ===== Events ===== */
+$('btnStart').addEventListener('click', ()=>{
+  clickSFX();
+  const name = $('playerName').value.trim();
+  playerName = name || 'Detective';
+  elHudPlayer.textContent = playerName;
+  idx = 0;
+  total = 0;
+  elTotal.textContent = total;
+  showScreen('screen-game');
+  renderQuestion();
+});
+
+$('nextBtn').addEventListener('click', goNext);
+elFifty.addEventListener('click', useFifty);
+
+$('btnReplay').addEventListener('click', ()=>{
+  clickSFX();
+  idx = 0;
+  total = 0;
+  elTotal.textContent = total;
+  showScreen('screen-game');
+  renderQuestion();
+});
+
+$('btnBackStart').addEventListener('click', ()=>{
+  clickSFX();
+  showScreen('screen-start');
+});
+
+$('playerName').addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){ $('btnStart').click(); }
+});
+</script>
+</body>
+</html>
